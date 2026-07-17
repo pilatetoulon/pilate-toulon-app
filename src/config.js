@@ -1,36 +1,44 @@
-/**
- * ============================================================
- * CONFIG CLIENT — Pilate Toulon
- * ============================================================
- */
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { VitePWA } from 'vite-plugin-pwa'
 
-export const CLIENT = {
-  nom: "Pilate Toulon",
-  proprietaire: "Jordi Lambert",
-  emailContact: "contact@pilate-toulon.fr",
-  siteUrl: "https://pilate-toulon.fr",
-  urlPresentation: "https://pilate-toulon.fr",
-  urlConfidentialite: "https://pilate-toulon.fr/confidentialite",
-  urlMentions: "https://pilate-toulon.fr/mentions",
-  urlCGU: "https://pilate-toulon.fr/cgu",
-  ville: "Toulon",
-  anneeCopyright: 2026,
-};
-
-/**
- * Logo — placeholder simple en attendant un vrai logo client.
- * Remplacer par le vrai logo en base64 une fois disponible.
- */
-export const LOGO_URL = 'data:image/svg+xml;base64,' + btoa(`
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
-  <circle cx="100" cy="100" r="95" fill="#1B5E20"/>
-  <text x="100" y="130" font-size="100" font-family="Arial, sans-serif" font-weight="bold" fill="white" text-anchor="middle">P</text>
-</svg>
-`);
-
-/**
- * ⚠️ Codes d'accès entreprise — à gérer côté backend en production
- */
-export const CODES_VALIDES = {
-  'PILATE-DEMO': { entreprise: 'Démonstration', logo: '✦' },
-};
+export default defineConfig({
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['favicon.svg'],
+      manifest: {
+        name: 'Pilate Toulon — Cours de Pilates',
+        short_name: 'Pilate Toulon',
+        description: 'Positions et séances de Pilates, à Toulon et en ligne',
+        theme_color: '#1B5E20',
+        background_color: '#F5F5F0',
+        display: 'standalone',
+        orientation: 'portrait',
+        scope: '/',
+        start_url: '/',
+        icons: [
+          {
+            src: 'logo-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+          },
+          {
+            src: 'logo-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+          },
+          {
+            src: 'logo-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any maskable',
+          },
+        ],
+      },
+    }),
+  ],
+})
