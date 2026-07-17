@@ -1335,6 +1335,34 @@ const posturesFormatees = data.map(p => ({
   chargerSeances();
   }, []);
 
+  // Au démarrage, on charge les programmes depuis Supabase
+  useEffect(() => {
+    async function chargerProgrammes() {
+      const { data, error } = await supabase
+        .from('programmes')
+        .select('*')
+        .order('id', { ascending: true });
+
+      if (error) {
+        console.error('Erreur chargement programmes:', error);
+        return;
+      }
+
+      if (data && data.length > 0) {
+        const programmesFormates = data.map(p => ({
+          id: p.slug,
+          titre: p.titre,
+          sousTitre: p.sous_titre,
+          description: p.description,
+          objectifFiltrer: p.objectif_filtrer,
+          jours: p.jours || [],
+        }));
+        setProgrammes(programmesFormates);
+      }
+    }
+    chargerProgrammes();
+  }, []);
+
   // Détecter s'il y a du contenu récent (posture ou séance) non encore vu
   useEffect(() => {
     if (postures.length === 0 && seances.length === 0) return;
@@ -3183,19 +3211,43 @@ function AdminProgrammes({ programmes, setProgrammes }) {
   };
   const annuler = () => { setForm(null); setEditId(null); };
 
-  const enregistrer = () => {
+  const enregistrer = async () => {
     if (!form.titre.trim()) return;
     const themes = form.joursTexte.split('\n').map((t) => t.trim()).filter(Boolean);
     if (themes.length === 0) return;
     const id = form.id.trim() || 'prog-' + form.titre.toLowerCase().replace(/[^a-z0-9]/g, '-').slice(0, 15);
     const jours = themes.map((titre, i) => ({ jour: i + 1, titre, duree: Number(form.dureeBase) + Math.floor(i / 5) * 2, gratuit: i < Number(form.joursGratuits) }));
     const progFinal = { id, titre: form.titre, sousTitre: form.sousTitre || 'Programme', description: form.description, jours };
+
+    // Sauvegarde en base Supabase (upsert : crée ou met à jour selon le slug)
+    const { error } = await supabase.from('programmes').upsert({
+      slug: id,
+      titre: progFinal.titre,
+      sous_titre: progFinal.sousTitre,
+      description: progFinal.description,
+      jours: progFinal.jours,
+    }, { onConflict: 'slug' });
+
+    if (error) {
+      console.error('Erreur sauvegarde programme:', error);
+      alert('Erreur lors de la sauvegarde. Vérifiez votre connexion.');
+      return;
+    }
+
     if (editId === 'nouveau') setProgrammes([...programmes, progFinal]);
     else setProgrammes(programmes.map((p) => (p.id === editId ? progFinal : p)));
     annuler();
   };
 
-  const supprimer = (id) => setProgrammes(programmes.filter((p) => p.id !== id));
+  const supprimer = async (id) => {
+    const { error } = await supabase.from('programmes').delete().eq('slug', id);
+    if (error) {
+      console.error('Erreur suppression programme:', error);
+      alert('Erreur lors de la suppression. Vérifiez votre connexion.');
+      return;
+    }
+    setProgrammes(programmes.filter((p) => p.id !== id));
+  };
 
   return (
     <div className="fade-up">
