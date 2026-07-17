@@ -3,6 +3,7 @@ import { Play, Pause, ChevronRight, Check, Clock, Heart, Wind, Sun, Moon, Sparkl
 import { supabase } from './supabaseClient';
 import { COLORS, getCouleurChakra } from './theme';
 import { CLIENT, LOGO_URL, CODES_VALIDES } from './config';
+import { VOCAB } from './vocabulaire';
 
 // ============ DONNÉES ============
 
@@ -84,7 +85,7 @@ function Onboarding({ user, onComplete }) {
         <div className="text-center mb-6">
           <div className="text-5xl mb-2">🪷</div>
           <h2 className="font-bold text-2xl mb-2" style={{ color: COLORS.secondary }}>
-            Bienvenue dans Sāra
+            Bienvenue dans {CLIENT.nom}
           </h2>
           <p className="text-sm" style={{ color: COLORS.textMedium }}>
             Quelques infos pour personnaliser ta pratique
@@ -285,7 +286,7 @@ function Connexion({ onSuccess }) {
         {/* Logo */}
         <div className="text-center mb-6">
           <img src={LOGO_URL} alt={CLIENT.nom} className="w-16 h-16 rounded-full object-cover mx-auto mb-2" style={{ boxShadow: '0 8px 20px -6px rgba(30, 41, 89, 0.3)' }} />
-          <h2 className="font-bold text-3xl" style={{ color: COLORS.secondary }}>Sāra</h2>
+          <h2 className="font-bold text-3xl" style={{ color: COLORS.secondary }}>{CLIENT.nom}</h2>
           <p className="italic text-sm mt-1" style={{ color: COLORS.primary }}>
             Bienvenue dans ta pratique
           </p>
@@ -388,9 +389,9 @@ function Connexion({ onSuccess }) {
               Pas de mot de passe. Un simple clic sur le lien reçu par mail.
             </p>
             <p className="text-xs text-center mt-2" style={{ color: COLORS.textMuted }}>
-              Votre entreprise n'a pas encore Sāra ?{' '}
+              Votre entreprise n'a pas encore {CLIENT.nom} ?{' '}
               <a href={`mailto:${CLIENT.emailContact}`} style={{ color: COLORS.primary, textDecoration: 'underline' }}>
-                Contactez Pauline
+                Nous contacter
               </a>
             </p>
           </>
@@ -404,7 +405,7 @@ function Connexion({ onSuccess }) {
             rel="noopener noreferrer"
             style={{ color: COLORS.primary, textDecoration: 'underline' }}
           >
-            Découvrir Sāra →
+            Découvrir {CLIENT.nom} →
           </a>
         </p>
 
@@ -1938,11 +1939,11 @@ function PageRH({ onClose }) {
 
 function Navigation({ vue, setVue, acces, profil, programmes, onEditProfil, onDeconnexion }) {
   const items = [
-    { id: 'accueil', label: 'Accueil' },
-    { id: 'postures', label: 'Postures' },
-    { id: 'seances', label: 'Séances' },
-    { id: 'programme', label: 'Défis' },
-    { id: 'maseance', label: 'Créer ma séance' },
+    { id: 'accueil', label: VOCAB.navigation.accueil },
+    { id: 'postures', label: VOCAB.posture.pluriel },
+    { id: 'seances', label: VOCAB.seance.pluriel },
+    { id: 'programme', label: VOCAB.programme.pluriel },
+    { id: 'maseance', label: VOCAB.navigation.maSeance },
   ];
 
   return (
