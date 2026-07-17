@@ -1746,7 +1746,7 @@ const valider = async () => {
           value={code}
           onChange={(e) => { setCode(e.target.value); setErreur(''); }}
           onKeyDown={(e) => e.key === 'Enter' && valider()}
-          placeholder="ex. YOGA-DEMO"
+          placeholder="ex. PILATE-DEMO"
           className="w-full px-5 py-4 rounded-full text-center tracking-widest uppercase"
           style={{ background: 'rgba(255,255,255,0.7)', border: '1px solid rgba(193, 157, 11, 0.35)', color: COLORS.textDark, outline: 'none' }}
         />
