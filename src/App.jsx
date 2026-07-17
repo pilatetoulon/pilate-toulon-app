@@ -1906,7 +1906,7 @@ function PageRH({ onClose }) {
           Respirer. <em style={{ color: COLORS.primary }}>Ensemble.</em>
         </h1>
         <p className="max-w-xl mx-auto leading-relaxed" style={{ color: COLORS.textMedium }}>
-          Une offre de Hatha yoga doux pensée pour les équipes du Var — séances hebdomadaires en présentiel,
+          {CLIENT.activite} — séances hebdomadaires en présentiel,
           prolongées par un accès illimité à l'appli {CLIENT.nom} pour vos collaborateurs.
         </p>
       </div>
@@ -2018,7 +2018,7 @@ function Navigation({ vue, setVue, acces, profil, programmes, onEditProfil, onDe
           <img src={LOGO_URL} alt={CLIENT.nom} className="w-12 h-12 rounded-full object-cover" style={{ boxShadow: '0 4px 12px rgba(30, 41, 89, 0.2)' }} />
           <div>
             <h1 className="font-display text-3xl tracking-wide" style={{ color: COLORS.textDark, lineHeight: 1 }}>{CLIENT.nom}</h1>
-            <p className="text-xs tracking-[0.2em] uppercase mt-1" style={{ color: COLORS.primary }}>« L'essence » · Sanskrit</p>
+            <p className="text-xs tracking-[0.2em] uppercase mt-1" style={{ color: COLORS.primary }}>{CLIENT.activite}</p>
           </div>
         </div>
         <nav className="flex gap-1 p-1 rounded-full flex-wrap items-center" style={{ background: 'rgba(255,255,255,0.4)' }}>
@@ -2196,7 +2196,7 @@ function Postures({ postureSelectionnee, setPostureSelectionnee, aAccesComplet, 
       <div className="mb-12">
         <p className="text-xs tracking-[0.3em] uppercase mb-3" style={{ color: COLORS.primary }}>Bibliothèque</p>
         <h2 className="font-display text-5xl" style={{ color: COLORS.textDark, fontWeight: 300 }}>
-          Les Asanas <em style={{ color: COLORS.primary }}>essentiels</em>
+          Les {VOCAB.posture.pluriel} <em style={{ color: COLORS.primary }}>essentiels</em>
         </h2>
       </div>
 
