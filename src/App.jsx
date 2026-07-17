@@ -177,7 +177,7 @@ function Onboarding({ user, onComplete }) {
   <label htmlFor="consentement" className="text-xs leading-relaxed cursor-pointer"
          style={{ color: COLORS.textMedium }}>
     J'accepte que mes données (prénom, email, objectif, historique de séances) soient 
-    conservées par Sāra pour personnaliser ma pratique. 
+    conservées par {CLIENT.nom} pour personnaliser ma pratique. 
     Je peux supprimer mon compte à tout moment depuis mon profil.
   </label>
 </div>
@@ -261,7 +261,7 @@ function Connexion({ onSuccess }) {
           </h2>
           <p className="mb-4" style={{ color: COLORS.textMedium }}>
             Un lien magique a été envoyé à <strong>{email}</strong>.
-            Clique dessus pour te connecter à Sāra. ✨
+            Clique dessus pour te connecter à {CLIENT.nom}. ✨
           </p>
           <p className="text-sm px-3 py-2 rounded-lg mb-6" style={{ background: 'rgba(193,157,11,0.1)', color: COLORS.textMedium }}>
             📂 Si vous ne le voyez pas, vérifiez votre dossier <strong>spam</strong> ou <strong>indésirables</strong>.
@@ -301,7 +301,7 @@ function Connexion({ onSuccess }) {
             >
               <div className="text-3xl mb-3">📲</div>
               <p className="font-medium mb-1" style={{ color: COLORS.secondary }}>
-                Installez d'abord Sāra
+                Installez d'abord {CLIENT.nom}
               </p>
               <p className="text-sm mb-4" style={{ color: COLORS.textMedium }}>
                 Ajoutez l'app à votre écran d'accueil pour une connexion rapide et durable — vous n'aurez à vous connecter qu'une seule fois.
@@ -316,7 +316,7 @@ function Connexion({ onSuccess }) {
                   className="w-full py-3 rounded-full font-medium mb-3"
                   style={{ background: COLORS.secondary, color: COLORS.backgroundCreamLight }}
                 >
-                  📲 Installer Sāra →
+                  📲 Installer {CLIENT.nom} →
                 </button>
               ) : (
                 <p className="text-xs mb-3" style={{ color: COLORS.textMuted }}>
@@ -341,7 +341,7 @@ function Connexion({ onSuccess }) {
             style={{ background: 'rgba(193,157,11,0.08)', border: '1px solid rgba(193,157,11,0.25)' }}
           >
             <p className="text-sm font-medium mb-1" style={{ color: COLORS.secondary }}>
-              📲 Installez Sāra sur votre iPhone
+              📲 Installez {CLIENT.nom} sur votre iPhone
             </p>
             <p className="text-xs" style={{ color: COLORS.textMedium }}>
               Dans Safari : appuyez sur <strong>⎙ Partager</strong> → <strong>Sur l'écran d'accueil</strong>
@@ -973,7 +973,7 @@ function DashboardRH({ onClose }) {
             📊 Dashboard RH
           </h1>
           <p className="text-xs" style={{ color: COLORS.primary }}>
-            Sāra · Statistiques entreprises
+            {CLIENT.nom} · Statistiques entreprises
           </p>
         </div>
         <button onClick={onClose}
@@ -1604,7 +1604,7 @@ if (utilisateur && !chargementProfil && profilUtilisateur === null) {
       <span className="text-2xl flex-shrink-0">🪷</span>
       <div className="flex-1">
         <p className="text-sm font-medium" style={{ color: COLORS.backgroundCreamLight }}>
-          Installer Sāra sur votre téléphone
+          Installer {CLIENT.nom} sur votre téléphone
         </p>
         <p className="text-xs" style={{ color: 'rgba(251,246,236,0.6)' }}>
           Accès rapide depuis votre écran d'accueil
@@ -1646,8 +1646,8 @@ function Portail({ onCode, onDemo, onRH }) {
         <div className="flex items-center gap-3">
           <img src={LOGO_URL} alt={CLIENT.nom} className="w-12 h-12 rounded-full object-cover" style={{ boxShadow: '0 4px 12px rgba(30, 41, 89, 0.2)' }} />
           <div>
-            <h1 className="font-display text-3xl tracking-wide" style={{ color: COLORS.textDark, lineHeight: 1 }}>Sāra</h1>
-            <p className="text-xs tracking-[0.2em] uppercase mt-1" style={{ color: COLORS.primary }}>par Pauline · Hatha yoga doux</p>
+            <h1 className="font-display text-3xl tracking-wide" style={{ color: COLORS.textDark, lineHeight: 1 }}>{CLIENT.nom}</h1>
+            <p className="text-xs tracking-[0.2em] uppercase mt-1" style={{ color: COLORS.primary }}>{CLIENT.activite}</p>
           </div>
         </div>
       </div>
@@ -1660,12 +1660,11 @@ function Portail({ onCode, onDemo, onRH }) {
             Une pratique douce,<br /><em style={{ color: COLORS.primary }}>offerte par votre entreprise.</em>
           </h2>
           <p className="max-w-lg mx-auto text-base mb-4 leading-relaxed" style={{ color: COLORS.textMedium }}>
-            Sāra accompagne les équipes entre les séances de yoga en présentiel.
+            {CLIENT.nom} accompagne les équipes entre les séances en présentiel.
             Quelques minutes par jour, à votre rythme, où que vous soyez.
           </p>
           <p className="max-w-md mx-auto text-sm italic mb-12 leading-relaxed" style={{ color: COLORS.primary }}>
-            <em>Sāra</em> — du sanskrit, signifie « l'essence », « le cœur des choses ».
-            Ce qui reste quand on retire le superflu.
+            Une pratique simple, accessible où que vous soyez.
           </p>
 
           <div className="grid md:grid-cols-2 gap-5 max-w-2xl mx-auto">
@@ -1673,7 +1672,7 @@ function Portail({ onCode, onDemo, onRH }) {
             <button onClick={onCode} className="card-hover p-8 rounded-3xl text-left grain" style={{ background: 'rgba(255, 255, 255, 0.6)', border: '1px solid rgba(193, 157, 11, 0.3)' }}>
               <KeyRound size={28} strokeWidth={1.2} style={{ color: COLORS.primary }} />
               <h3 className="font-display text-2xl mt-5 mb-2" style={{ color: COLORS.textDark }}>J'ai un code entreprise</h3>
-              <p className="text-sm mb-4" style={{ color: COLORS.textMedium }}>Mon employeur a souscrit aux séances de Pauline. J'accède à l'appli en illimité.</p>
+              <p className="text-sm mb-4" style={{ color: COLORS.textMedium }}>Mon employeur a souscrit aux séances. J'accède à l'appli en illimité.</p>
               <span className="text-xs tracking-widest uppercase flex items-center gap-2" style={{ color: COLORS.textDark }}>Entrer mon code <ArrowRight size={14} /></span>
             </button>
 
@@ -1904,7 +1903,7 @@ function PageRH({ onClose }) {
         </h1>
         <p className="max-w-xl mx-auto leading-relaxed" style={{ color: COLORS.textMedium }}>
           Une offre de Hatha yoga doux pensée pour les équipes du Var — séances hebdomadaires en présentiel,
-          prolongées par un accès illimité à l'appli Sāra pour vos collaborateurs.
+          prolongées par un accès illimité à l'appli {CLIENT.nom} pour vos collaborateurs.
         </p>
       </div>
 
@@ -1915,7 +1914,7 @@ function PageRH({ onClose }) {
           Un salarié épuisé n'a pas besoin d'un cours sportif de plus. Il a besoin d'un espace où poser son téléphone,
           sentir sa respiration, et repartir avec quelque chose en moins — la tension.
         </p>
-        <p className="text-xs tracking-[0.2em] uppercase mt-4" style={{ color: COLORS.primary }}>— Pauline</p>
+        <p className="text-xs tracking-[0.2em] uppercase mt-4" style={{ color: COLORS.primary }}>— {CLIENT.nom}</p>
       </div>
 
       {/* Ce que vous obtenez */}
@@ -1923,7 +1922,7 @@ function PageRH({ onClose }) {
       <div className="grid md:grid-cols-3 gap-5 mb-16">
         {[
           { icone: Heart, titre: 'Séances en présentiel', desc: 'Une intervention hebdomadaire ou bimensuelle dans vos locaux, 1h par séance.' },
-          { icone: Wind, titre: 'Appli Sāra incluse', desc: 'Accès illimité à toutes les postures, séances et programmes — pour prolonger la pratique entre les cours.' },
+          { icone: Wind, titre: `Appli ${CLIENT.nom} incluse`, desc: 'Accès illimité à toutes les postures, séances et programmes — pour prolonger la pratique entre les cours.' },
           { icone: Sparkles, titre: 'Bilan trimestriel', desc: 'Un point régulier avec vos RH pour ajuster la pratique aux besoins de l\'équipe.' },
         ].map((b, i) => {
           const Ic = b.icone;
@@ -1976,7 +1975,7 @@ function PageRH({ onClose }) {
             <Globe size={16} /> {CLIENT.siteUrl.replace('https://', '')}
           </a>
         </div>
-        <p className="text-xs mt-6 tracking-widest uppercase" style={{ color: COLORS.primary }}>Pauline · Toulon & Var · Yoga Alliance 300h · Formée en Inde</p>
+        <p className="text-xs mt-6 tracking-widest uppercase" style={{ color: COLORS.primary }}>{CLIENT.ville} · {CLIENT.activite}</p>
       </div>
     </div>
   );
@@ -2014,7 +2013,7 @@ function Navigation({ vue, setVue, acces, profil, programmes, onEditProfil, onDe
         <div className="flex items-center gap-3">
           <img src={LOGO_URL} alt={CLIENT.nom} className="w-12 h-12 rounded-full object-cover" style={{ boxShadow: '0 4px 12px rgba(30, 41, 89, 0.2)' }} />
           <div>
-            <h1 className="font-display text-3xl tracking-wide" style={{ color: COLORS.textDark, lineHeight: 1 }}>Sāra</h1>
+            <h1 className="font-display text-3xl tracking-wide" style={{ color: COLORS.textDark, lineHeight: 1 }}>{CLIENT.nom}</h1>
             <p className="text-xs tracking-[0.2em] uppercase mt-1" style={{ color: COLORS.primary }}>« L'essence » · Sanskrit</p>
           </div>
         </div>
@@ -2163,12 +2162,12 @@ return (
         })}
       </section>
 
-      {/* Carte cours avec Pauline */}
+      {/* Carte cours */}
 <section className="mt-6">
   <a href={CLIENT.siteUrl} target="_blank" rel="noopener noreferrer" className="card-hover p-8 rounded-3xl text-left grain" style={{ background: 'rgba(255, 255, 255, 0.5)', border: '1px solid rgba(193, 157, 11, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
     <div>
       <span style={{ fontSize: '1.75rem' }}>🧘</span>
-      <h3 className="font-display text-3xl mt-6 mb-2" style={{ color: COLORS.textDark }}>Cours avec Pauline</h3>
+      <h3 className="font-display text-3xl mt-6 mb-2" style={{ color: COLORS.textDark }}>Cours particuliers</h3>
       <p className="text-sm" style={{ color: COLORS.textMedium }}>Présentiel & Zoom · Toulon et alentours</p>
     </div>
     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
@@ -2949,7 +2948,7 @@ function BandeauDeblocage({ onUnlock }) {
         Envie d'<em style={{ color: COLORS.primary }}>aller plus loin</em> ?
       </h3>
       <p className="max-w-md mx-auto text-sm mb-6 leading-relaxed" style={{ color: COLORS.textMedium }}>
-        L'accès complet à Sāra est offert aux salariés des entreprises partenaires.
+        L'accès complet à {CLIENT.nom} est offert aux salariés des entreprises partenaires.
         Demandez à votre RH si votre société peut souscrire à l'offre yoga en entreprise.
       </p>
       <button onClick={onUnlock} className="px-8 py-3 rounded-full text-sm tracking-widest uppercase" style={{ background: COLORS.secondary, color: COLORS.backgroundCream }}>
@@ -2981,7 +2980,7 @@ function Admin({ seances, setSeances, programmes, setProgrammes, codes, setCodes
             </div>
             <div>
               <h1 className="font-display text-3xl" style={{ color: COLORS.textDark, lineHeight: 1 }}>Espace administrateur</h1>
-              <p className="text-xs tracking-[0.2em] uppercase mt-1" style={{ color: COLORS.primary }}>Sāra · Gestion de contenu</p>
+              <p className="text-xs tracking-[0.2em] uppercase mt-1" style={{ color: COLORS.primary }}>{CLIENT.nom} · Gestion de contenu</p>
             </div>
           </div>
           <button onClick={onQuitter} className="px-5 py-2 rounded-full text-xs tracking-widest uppercase" style={{ background: 'rgba(255,255,255,0.6)', color: COLORS.secondary }}>
