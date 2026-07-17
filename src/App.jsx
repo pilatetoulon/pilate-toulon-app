@@ -1367,6 +1367,30 @@ const posturesFormatees = data.map(p => ({
     chargerProgrammes();
   }, []);
 
+  // Au démarrage, on charge les codes entreprise depuis Supabase
+  useEffect(() => {
+    async function chargerCodes() {
+      const { data, error } = await supabase
+        .from('codes_entreprise')
+        .select('*')
+        .order('id', { ascending: true });
+
+      if (error) {
+        console.error('Erreur chargement codes entreprise:', error);
+        return;
+      }
+
+      if (data) {
+        const codesFormates = {};
+        data.forEach((c) => {
+          codesFormates[c.code] = { entreprise: c.libelle, logo: '◆' };
+        });
+        setCodes(codesFormates);
+      }
+    }
+    chargerCodes();
+  }, []);
+
   // Détecter s'il y a du contenu récent (posture ou séance) non encore vu
   useEffect(() => {
     if (postures.length === 0 && seances.length === 0) return;
@@ -2717,7 +2741,7 @@ const filtreNiveau = (p) => {
       let choixRepos;
       if (objectifsChoisis.includes('sommeil') || objectifsChoisis.includes('stress')) {
         const calmants = reposPossibles.filter(p => 
-          p.id === 'savasana' || p.id === 'jambes-mur'
+          p.id === 'spine_stretch_forward'
         );
         choixRepos = calmants.length > 0 ? melanger(calmants)[0] : melanger(reposPossibles)[0];
       } else {
@@ -3353,15 +3377,34 @@ function AdminCodes({ codes, setCodes }) {
   const [nouveauLogo, setNouveauLogo] = useState('◆');
   const [erreur, setErreur] = useState('');
 
-  const ajouter = () => {
+  const ajouter = async () => {
     const code = nouveauCode.trim().toUpperCase();
     if (!code || !nouvelleEntreprise.trim()) { setErreur('Renseignez un code et un nom d\'entreprise.'); return; }
     if (codes[code]) { setErreur('Ce code existe déjà.'); return; }
+
+    const { error } = await supabase.from('codes_entreprise').insert({
+      code,
+      libelle: nouvelleEntreprise.trim(),
+      actif: true,
+    });
+
+    if (error) {
+      setErreur('Erreur lors de la création. Vérifiez votre connexion.');
+      console.error('Erreur ajout code entreprise:', error);
+      return;
+    }
+
     setCodes({ ...codes, [code]: { entreprise: nouvelleEntreprise.trim(), logo: nouveauLogo || '◆' } });
     setNouveauCode(''); setNouvelleEntreprise(''); setNouveauLogo('◆'); setErreur('');
   };
 
-  const supprimer = (code) => {
+  const supprimer = async (code) => {
+    const { error } = await supabase.from('codes_entreprise').delete().eq('code', code);
+    if (error) {
+      console.error('Erreur suppression code entreprise:', error);
+      alert('Erreur lors de la suppression. Vérifiez votre connexion.');
+      return;
+    }
     const c = { ...codes };
     delete c[code];
     setCodes(c);
@@ -3380,7 +3423,7 @@ function AdminCodes({ codes, setCodes }) {
         <div className="grid md:grid-cols-2 gap-4 mb-4">
           <div>
             <label className="text-xs tracking-widest uppercase mb-1 block" style={{ color: COLORS.primary }}>Code d'accès</label>
-            <input value={nouveauCode} onChange={(e) => { setNouveauCode(e.target.value); setErreur(''); }} placeholder="YOGA-RENAULT2026" className="w-full px-4 py-2 rounded-xl uppercase" style={{ background: COLORS.backgroundWhite, border: '1px solid rgba(193,157,11,0.3)', color: COLORS.textDark, outline: 'none' }} />
+            <input value={nouveauCode} onChange={(e) => { setNouveauCode(e.target.value); setErreur(''); }} placeholder="PILATE-ENTREPRISE2026" className="w-full px-4 py-2 rounded-xl uppercase" style={{ background: COLORS.backgroundWhite, border: '1px solid rgba(193,157,11,0.3)', color: COLORS.textDark, outline: 'none' }} />
           </div>
           <div>
             <label className="text-xs tracking-widest uppercase mb-1 block" style={{ color: COLORS.primary }}>Nom de l'entreprise</label>
