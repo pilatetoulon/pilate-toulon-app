@@ -3091,10 +3091,29 @@ function AdminSeances({ seances, setSeances, postures }) {
   const editer = (s) => { setEditId(s.id); setForm({ ...s, postures: [...s.postures] }); };
   const annuler = () => { setEditId(null); setForm(null); };
 
-  const enregistrer = () => {
+  const enregistrer = async () => {
     if (!form.titre.trim()) return;
     const id = form.id.trim() || form.titre.toLowerCase().replace(/[^a-z0-9]/g, '-').slice(0, 20);
     const seanceFinale = { ...form, id };
+
+    // Sauvegarde en base Supabase (upsert : crée ou met à jour selon le slug)
+    const { error } = await supabase.from('seances').upsert({
+      slug: id,
+      titre: seanceFinale.titre,
+      duree: seanceFinale.duree,
+      icone: seanceFinale.icone,
+      description: seanceFinale.description,
+      gratuit: seanceFinale.gratuit,
+      objectif: seanceFinale.objectif || null,
+      postures: seanceFinale.postures.join(','),
+    }, { onConflict: 'slug' });
+
+    if (error) {
+      console.error('Erreur sauvegarde séance:', error);
+      alert('Erreur lors de la sauvegarde. Vérifiez votre connexion.');
+      return;
+    }
+
     if (editId === 'nouveau') {
       setSeances([...seances, seanceFinale]);
     } else {
@@ -3103,7 +3122,15 @@ function AdminSeances({ seances, setSeances, postures }) {
     annuler();
   };
 
-  const supprimer = (id) => setSeances(seances.filter((s) => s.id !== id));
+  const supprimer = async (id) => {
+    const { error } = await supabase.from('seances').delete().eq('slug', id);
+    if (error) {
+      console.error('Erreur suppression séance:', error);
+      alert('Erreur lors de la suppression. Vérifiez votre connexion.');
+      return;
+    }
+    setSeances(seances.filter((s) => s.id !== id));
+  };
 
   const togglePosture = (pid) => {
     const has = form.postures.includes(pid);
