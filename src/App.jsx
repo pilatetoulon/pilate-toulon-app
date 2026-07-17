@@ -1383,7 +1383,7 @@ const posturesFormatees = data.map(p => ({
       if (data) {
         const codesFormates = {};
         data.forEach((c) => {
-          codesFormates[c.code] = { entreprise: c.libelle, logo: '◆' };
+          codesFormates[c.code] = { entreprise: c.libelle, logo: '◆', isAdmin: c.is_admin };
         });
         setCodes(codesFormates);
       }
@@ -3209,11 +3209,31 @@ function AdminSeances({ seances, setSeances, postures }) {
             <label className="text-xs tracking-widest uppercase mb-2 block" style={{ color: COLORS.primary }}>Postures incluses ({form.postures.length})</label>
             <div className="flex gap-2 flex-wrap">
               {postures.map((p) => (
-                <button key={p.id} onClick={() => togglePosture(p.id)} className="px-3 py-2 rounded-xl text-sm flex items-center gap-1" style={{ background: form.postures.includes(p.id) ? `linear-gradient(135deg, ${COLORS.primaryLight}, ${COLORS.primary})` : COLORS.backgroundWhite, color: form.postures.includes(p.id) ? COLORS.backgroundCream : COLORS.textDark, border: '1px solid rgba(193,157,11,0.3)' }}>
-                  {p.icone} {p.nomFr}
+                <button key={p.id} onClick={() => togglePosture(p.id)} className="px-3 py-2 rounded-xl text-sm flex flex-col items-center gap-0.5" style={{ background: form.postures.includes(p.id) ? `linear-gradient(135deg, ${COLORS.primaryLight}, ${COLORS.primary})` : COLORS.backgroundWhite, color: form.postures.includes(p.id) ? COLORS.backgroundCream : COLORS.textDark, border: '1px solid rgba(193,157,11,0.3)' }}>
+                  <span>{p.icone} {p.nomFr}</span>
+                  <span className="text-[10px] opacity-75">{p.duree}s</span>
                 </button>
               ))}
             </div>
+            {form.postures.length > 0 && (() => {
+              const totalSecondes = form.postures.reduce((acc, pid) => {
+                const p = postures.find((x) => x.id === pid);
+                return acc + (p ? p.duree : 0);
+              }, 0);
+              const totalMinutes = Math.round(totalSecondes / 60);
+              return (
+                <div className="mt-2 flex items-center gap-2 text-xs" style={{ color: COLORS.primary }}>
+                  <span>⏱ Durée estimée : ~{totalMinutes} min ({totalSecondes}s cumulées)</span>
+                  <button
+                    onClick={() => setForm({ ...form, duree: `${totalMinutes} min` })}
+                    className="px-2 py-1 rounded-full text-[10px] uppercase tracking-wide"
+                    style={{ background: COLORS.secondary, color: COLORS.backgroundCream }}
+                  >
+                    Utiliser cette estimation
+                  </button>
+                </div>
+              );
+            })()}
           </div>
           <div className="flex items-center gap-3 mb-5">
             <button onClick={() => setForm({ ...form, gratuit: !form.gratuit })} className="px-4 py-2 rounded-full text-sm" style={{ background: form.gratuit ? `linear-gradient(135deg, ${COLORS.primaryLight}, ${COLORS.primary})` : 'rgba(255,255,255,0.8)', color: form.gratuit ? COLORS.backgroundCream : COLORS.textDark, border: '1px solid rgba(193,157,11,0.3)' }}>
@@ -3375,27 +3395,47 @@ function AdminCodes({ codes, setCodes }) {
   const [nouveauCode, setNouveauCode] = useState('');
   const [nouvelleEntreprise, setNouvelleEntreprise] = useState('');
   const [nouveauLogo, setNouveauLogo] = useState('◆');
+  const [isAdmin, setIsAdmin] = useState(false);
   const [erreur, setErreur] = useState('');
+  const [codeEnEdition, setCodeEnEdition] = useState(null);
 
-  const ajouter = async () => {
+  const commencerEdition = (code, info) => {
+    setCodeEnEdition(code);
+    setNouveauCode(code);
+    setNouvelleEntreprise(info.entreprise);
+    setNouveauLogo(info.logo || '◆');
+    setIsAdmin(!!info.isAdmin);
+    setErreur('');
+  };
+
+  const annulerEdition = () => {
+    setCodeEnEdition(null);
+    setNouveauCode(''); setNouvelleEntreprise(''); setNouveauLogo('◆'); setIsAdmin(false); setErreur('');
+  };
+
+  const enregistrer = async () => {
     const code = nouveauCode.trim().toUpperCase();
     if (!code || !nouvelleEntreprise.trim()) { setErreur('Renseignez un code et un nom d\'entreprise.'); return; }
-    if (codes[code]) { setErreur('Ce code existe déjà.'); return; }
+    if (!codeEnEdition && codes[code]) { setErreur('Ce code existe déjà.'); return; }
 
-    const { error } = await supabase.from('codes_entreprise').insert({
+    const { error } = await supabase.from('codes_entreprise').upsert({
       code,
       libelle: nouvelleEntreprise.trim(),
       actif: true,
-    });
+      is_admin: isAdmin,
+    }, { onConflict: 'code' });
 
     if (error) {
-      setErreur('Erreur lors de la création. Vérifiez votre connexion.');
-      console.error('Erreur ajout code entreprise:', error);
+      setErreur('Erreur lors de l\'enregistrement. Vérifiez votre connexion.');
+      console.error('Erreur enregistrement code entreprise:', error);
       return;
     }
 
-    setCodes({ ...codes, [code]: { entreprise: nouvelleEntreprise.trim(), logo: nouveauLogo || '◆' } });
-    setNouveauCode(''); setNouvelleEntreprise(''); setNouveauLogo('◆'); setErreur('');
+    const nouveauxCodes = { ...codes };
+    if (codeEnEdition && codeEnEdition !== code) delete nouveauxCodes[codeEnEdition];
+    nouveauxCodes[code] = { entreprise: nouvelleEntreprise.trim(), logo: nouveauLogo || '◆', isAdmin };
+    setCodes(nouveauxCodes);
+    annulerEdition();
   };
 
   const supprimer = async (code) => {
@@ -3436,10 +3476,28 @@ function AdminCodes({ codes, setCodes }) {
             <button key={l} onClick={() => setNouveauLogo(l)} className="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style={{ background: nouveauLogo === l ? COLORS.secondary : COLORS.backgroundWhite, color: nouveauLogo === l ? COLORS.backgroundCream : COLORS.textDark, border: '1px solid rgba(193,157,11,0.3)' }}>{l}</button>
           ))}
         </div>
+        <label className="flex items-center gap-2 mb-4 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={isAdmin}
+            onChange={(e) => setIsAdmin(e.target.checked)}
+            className="w-4 h-4"
+          />
+          <span className="text-xs tracking-widest uppercase" style={{ color: isAdmin ? COLORS.textAccent : COLORS.primary }}>
+            ⚠️ Accès administrateur (ce code donnera accès au tableau de bord admin)
+          </span>
+        </label>
         {erreur && <p className="text-sm mb-3" style={{ color: COLORS.textAccent }}>{erreur}</p>}
-        <button onClick={ajouter} className="px-6 py-3 rounded-full text-sm tracking-widest uppercase flex items-center gap-2" style={{ background: COLORS.secondary, color: COLORS.backgroundCream }}>
-          <Plus size={16} /> Ajouter le code
-        </button>
+        <div className="flex gap-2">
+          <button onClick={enregistrer} className="px-6 py-3 rounded-full text-sm tracking-widest uppercase flex items-center gap-2" style={{ background: COLORS.secondary, color: COLORS.backgroundCream }}>
+            <Plus size={16} /> {codeEnEdition ? 'Enregistrer les modifications' : 'Ajouter le code'}
+          </button>
+          {codeEnEdition && (
+            <button onClick={annulerEdition} className="px-6 py-3 rounded-full text-sm tracking-widest uppercase" style={{ background: 'transparent', border: `1px solid ${COLORS.primary}`, color: COLORS.primary }}>
+              Annuler
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Liste des codes */}
@@ -3451,6 +3509,12 @@ function AdminCodes({ codes, setCodes }) {
               <p className="font-display text-xl" style={{ color: COLORS.textDark }}>{info.entreprise}</p>
               <p className="text-xs tracking-widest uppercase" style={{ color: COLORS.primary }}>{code}</p>
             </div>
+            {info.isAdmin && (
+              <span className="text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wide" style={{ background: COLORS.textAccent, color: 'white' }}>
+                ⚠️ Admin
+              </span>
+            )}
+            <button onClick={() => commencerEdition(code, info)} className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: 'rgba(74,124,111,0.12)', color: COLORS.primary }}><Edit3 size={15} /></button>
             <button onClick={() => supprimer(code)} className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: 'rgba(160,82,45,0.12)', color: COLORS.textAccent }}><Trash2 size={15} /></button>
           </div>
         ))}
