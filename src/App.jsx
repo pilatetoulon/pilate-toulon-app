@@ -607,10 +607,11 @@ function ModalPosture({ posture, onClose }) {
               </div>
             )}
 
-            {/* Grille fixe des 7 chakras — déplacée depuis le recto */}
+            {/* Grille fixe des 7 chakras (yoga) OU tags Objectifs (Pilates/fitness/danse) */}
+{VOCAB.energie.actif ? (
 <div className="mb-5">
   <h4 className="text-xs font-bold mb-2 uppercase tracking-wider text-center" style={{ color: COLORS.primary }}>
-    Chakras concernés
+    {VOCAB.energie.pluriel} concernés
   </h4>
   <div className="flex justify-center gap-3 flex-wrap">
     {TOUS_LES_CHAKRAS.map((chakra) => {
@@ -635,6 +636,26 @@ function ModalPosture({ posture, onClose }) {
     })}
   </div>
 </div>
+) : (
+  posture.objectifs && posture.objectifs.length > 0 && (
+    <div className="mb-5">
+      <h4 className="text-xs font-bold mb-2 uppercase tracking-wider text-center" style={{ color: COLORS.primary }}>
+        {VOCAB.objectifs.label}
+      </h4>
+      <div className="flex justify-center gap-2 flex-wrap">
+        {posture.objectifs.map((obj) => (
+          <span
+            key={obj}
+            className="text-xs px-3 py-1 rounded-full font-medium"
+            style={{ backgroundColor: COLORS.backgroundBeigeSoft, color: COLORS.textDark }}
+          >
+            {obj}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+)}
 
             {/* Précautions */}
             {posture.precautions && (
