@@ -2612,12 +2612,14 @@ function Programme({ joursTermines, setJoursTermines, aAccesComplet, onUnlock, p
                setSeanceActive({
   id: `prog-${progActif.id}-j${j.jour}`,
   titre: `J${j.jour} — ${j.titre}`,
-      postures: postures
-        .filter(p => p.fonctions?.includes('pratique') && 
-          (progActif.objectifFiltrer ? p.objectifs?.includes(progActif.objectifFiltrer) : true))
-        .sort(() => Math.random() - 0.5)
-        .slice(0, Math.max(3, Math.round(j.duree * 60 / 90)))
-        .map(p => p.id),
+      postures: (j.postures && j.postures.length > 0)
+        ? j.postures
+        : postures
+            .filter(p => p.fonctions?.includes('pratique') && 
+              (progActif.objectifFiltrer ? p.objectifs?.includes(progActif.objectifFiltrer) : true))
+            .sort(() => Math.random() - 0.5)
+            .slice(0, Math.max(3, Math.round(j.duree * 60 / 90)))
+            .map(p => p.id),
   onTermine: () => toggleJour(j),
 });
 }}
@@ -3036,7 +3038,7 @@ function Admin({ seances, setSeances, programmes, setProgrammes, codes, setCodes
       <main className="px-6 max-w-6xl mx-auto pb-20">
         {onglet === 'tableau' && <AdminTableau seances={seances} programmes={programmes} codes={codes} />}
         {onglet === 'seances' && <AdminSeances seances={seances} setSeances={setSeances} postures={postures} />}
-        {onglet === 'programmes' && <AdminProgrammes programmes={programmes} setProgrammes={setProgrammes} />}
+        {onglet === 'programmes' && <AdminProgrammes programmes={programmes} setProgrammes={setProgrammes} postures={postures} />}
         {onglet === 'codes' && <AdminCodes codes={codes} setCodes={setCodes} />}
       </main>
     </div>
@@ -3271,7 +3273,7 @@ function AdminSeances({ seances, setSeances, postures }) {
 }
 
 // --- Admin : Gestion des programmes ---
-function AdminProgrammes({ programmes, setProgrammes }) {
+function AdminProgrammes({ programmes, setProgrammes, postures }) {
   const [form, setForm] = useState(null);
   const [editId, setEditId] = useState(null);
   const [erreur, setErreur] = useState('');
@@ -3279,17 +3281,17 @@ function AdminProgrammes({ programmes, setProgrammes }) {
   const nouveau = () => {
     setEditId('nouveau');
     setErreur('');
-    setForm({ id: '', titre: '', sousTitre: '', description: '', jours: [{ titre: '', duree: 5, gratuit: true }] });
+    setForm({ id: '', titre: '', sousTitre: '', description: '', jours: [{ titre: '', duree: 5, gratuit: true, postures: [] }] });
   };
   const editer = (p) => {
     setEditId(p.id);
     setErreur('');
-    setForm({ id: p.id, titre: p.titre, sousTitre: p.sousTitre, description: p.description, jours: p.jours.map((j) => ({ titre: j.titre, duree: j.duree, gratuit: j.gratuit })) });
+    setForm({ id: p.id, titre: p.titre, sousTitre: p.sousTitre, description: p.description, jours: p.jours.map((j) => ({ titre: j.titre, duree: j.duree, gratuit: j.gratuit, postures: j.postures || [] })) });
   };
   const annuler = () => { setForm(null); setEditId(null); };
 
   const ajouterJour = () => {
-    setForm({ ...form, jours: [...form.jours, { titre: '', duree: 5, gratuit: false }] });
+    setForm({ ...form, jours: [...form.jours, { titre: '', duree: 5, gratuit: false, postures: [] }] });
   };
   const supprimerJour = (index) => {
     setForm({ ...form, jours: form.jours.filter((_, i) => i !== index) });
@@ -3299,6 +3301,12 @@ function AdminProgrammes({ programmes, setProgrammes }) {
     jours[index] = { ...jours[index], [champ]: valeur };
     setForm({ ...form, jours });
   };
+  const toggleJourPosture = (index, pid) => {
+    const jours = [...form.jours];
+    const dejaChoisi = jours[index].postures.includes(pid);
+    jours[index] = { ...jours[index], postures: dejaChoisi ? jours[index].postures.filter((x) => x !== pid) : [...jours[index].postures, pid] };
+    setForm({ ...form, jours });
+  };
 
   const enregistrer = async () => {
     setErreur('');
@@ -3306,7 +3314,7 @@ function AdminProgrammes({ programmes, setProgrammes }) {
     const joursValides = form.jours.filter((j) => j.titre.trim());
     if (joursValides.length === 0) { setErreur('Renseignez au moins un jour avec un titre.'); return; }
     const id = form.id.trim() || 'prog-' + form.titre.toLowerCase().replace(/[^a-z0-9]/g, '-').slice(0, 15);
-    const jours = joursValides.map((j, i) => ({ jour: i + 1, titre: j.titre.trim(), duree: Number(j.duree) || 5, gratuit: !!j.gratuit }));
+    const jours = joursValides.map((j, i) => ({ jour: i + 1, titre: j.titre.trim(), duree: Number(j.duree) || 5, gratuit: !!j.gratuit, postures: j.postures || [] }));
     const progFinal = { id, titre: form.titre, sousTitre: form.sousTitre || 'Programme', description: form.description, jours };
 
     // Sauvegarde en base Supabase (upsert : crée ou met à jour selon le slug)
@@ -3401,6 +3409,27 @@ function AdminProgrammes({ programmes, setProgrammes }) {
                       <Trash2 size={13} />
                     </button>
                   )}
+                  <div className="w-full mt-2">
+                    <p className="text-[10px] uppercase tracking-wide mb-1.5" style={{ color: COLORS.textMedium }}>
+                      Postures de ce jour ({j.postures.length}) — laisser vide pour une génération aléatoire
+                    </p>
+                    <div className="flex gap-1.5 flex-wrap">
+                      {postures.map((p) => (
+                        <button
+                          key={p.id}
+                          onClick={() => toggleJourPosture(i, p.id)}
+                          className="px-2 py-1 rounded-lg text-xs"
+                          style={{
+                            background: j.postures.includes(p.id) ? `linear-gradient(135deg, ${COLORS.primaryLight}, ${COLORS.primary})` : 'white',
+                            color: j.postures.includes(p.id) ? COLORS.backgroundCream : COLORS.textDark,
+                            border: '1px solid rgba(193,157,11,0.25)',
+                          }}
+                        >
+                          {p.icone} {p.nomFr}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
