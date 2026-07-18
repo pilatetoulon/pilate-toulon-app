@@ -3274,23 +3274,39 @@ function AdminSeances({ seances, setSeances, postures }) {
 function AdminProgrammes({ programmes, setProgrammes }) {
   const [form, setForm] = useState(null);
   const [editId, setEditId] = useState(null);
+  const [erreur, setErreur] = useState('');
 
   const nouveau = () => {
     setEditId('nouveau');
-    setForm({ id: '', titre: '', sousTitre: '', description: '', joursTexte: '', dureeBase: 5, joursGratuits: 3 });
+    setErreur('');
+    setForm({ id: '', titre: '', sousTitre: '', description: '', jours: [{ titre: '', duree: 5, gratuit: true }] });
   };
   const editer = (p) => {
     setEditId(p.id);
-    setForm({ id: p.id, titre: p.titre, sousTitre: p.sousTitre, description: p.description, joursTexte: p.jours.map((j) => j.titre).join('\n'), dureeBase: p.jours[0]?.duree || 5, joursGratuits: p.jours.filter((j) => j.gratuit).length });
+    setErreur('');
+    setForm({ id: p.id, titre: p.titre, sousTitre: p.sousTitre, description: p.description, jours: p.jours.map((j) => ({ titre: j.titre, duree: j.duree, gratuit: j.gratuit })) });
   };
   const annuler = () => { setForm(null); setEditId(null); };
 
+  const ajouterJour = () => {
+    setForm({ ...form, jours: [...form.jours, { titre: '', duree: 5, gratuit: false }] });
+  };
+  const supprimerJour = (index) => {
+    setForm({ ...form, jours: form.jours.filter((_, i) => i !== index) });
+  };
+  const modifierJour = (index, champ, valeur) => {
+    const jours = [...form.jours];
+    jours[index] = { ...jours[index], [champ]: valeur };
+    setForm({ ...form, jours });
+  };
+
   const enregistrer = async () => {
-    if (!form.titre.trim()) return;
-    const themes = form.joursTexte.split('\n').map((t) => t.trim()).filter(Boolean);
-    if (themes.length === 0) return;
+    setErreur('');
+    if (!form.titre.trim()) { setErreur('Renseignez un titre pour le programme.'); return; }
+    const joursValides = form.jours.filter((j) => j.titre.trim());
+    if (joursValides.length === 0) { setErreur('Renseignez au moins un jour avec un titre.'); return; }
     const id = form.id.trim() || 'prog-' + form.titre.toLowerCase().replace(/[^a-z0-9]/g, '-').slice(0, 15);
-    const jours = themes.map((titre, i) => ({ jour: i + 1, titre, duree: Number(form.dureeBase) + Math.floor(i / 5) * 2, gratuit: i < Number(form.joursGratuits) }));
+    const jours = joursValides.map((j, i) => ({ jour: i + 1, titre: j.titre.trim(), duree: Number(j.duree) || 5, gratuit: !!j.gratuit }));
     const progFinal = { id, titre: form.titre, sousTitre: form.sousTitre || 'Programme', description: form.description, jours };
 
     // Sauvegarde en base Supabase (upsert : crée ou met à jour selon le slug)
@@ -3304,7 +3320,7 @@ function AdminProgrammes({ programmes, setProgrammes }) {
 
     if (error) {
       console.error('Erreur sauvegarde programme:', error);
-      alert('Erreur lors de la sauvegarde. Vérifiez votre connexion.');
+      setErreur('Erreur lors de la sauvegarde. Vérifiez votre connexion.');
       return;
     }
 
@@ -3349,22 +3365,48 @@ function AdminProgrammes({ programmes, setProgrammes }) {
             <label className="text-xs tracking-widest uppercase mb-1 block" style={{ color: COLORS.primary }}>Description</label>
             <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="w-full px-4 py-2 rounded-xl" style={{ background: COLORS.backgroundWhite, border: '1px solid rgba(193,157,11,0.3)', color: COLORS.textDark, outline: 'none' }} />
           </div>
-          <div className="mb-4">
-            <label className="text-xs tracking-widest uppercase mb-1 block" style={{ color: COLORS.primary }}>Thèmes des jours — un par ligne *</label>
-            <textarea value={form.joursTexte} onChange={(e) => setForm({ ...form, joursTexte: e.target.value })} rows={6} placeholder={"Jour 1 : Déposer les armes\nJour 2 : Respirer\nJour 3 : ..."} className="w-full px-4 py-2 rounded-xl" style={{ background: COLORS.backgroundWhite, border: '1px solid rgba(193,157,11,0.3)', color: COLORS.textDark, outline: 'none', fontFamily: 'inherit' }} />
-            <p className="text-xs mt-1" style={{ color: COLORS.textMedium }}>Le nombre de lignes = le nombre de jours du programme.</p>
-          </div>
-          <div className="grid md:grid-cols-2 gap-4 mb-5">
-            <div>
-              <label className="text-xs tracking-widest uppercase mb-1 block" style={{ color: COLORS.primary }}>Durée de base (min)</label>
-              <input type="number" value={form.dureeBase} onChange={(e) => setForm({ ...form, dureeBase: e.target.value })} className="w-full px-4 py-2 rounded-xl" style={{ background: COLORS.backgroundWhite, border: '1px solid rgba(193,157,11,0.3)', color: COLORS.textDark, outline: 'none' }} />
+          <div className="mb-5">
+            <div className="flex justify-between items-center mb-2">
+              <label className="text-xs tracking-widest uppercase block" style={{ color: COLORS.primary }}>Jours du programme ({form.jours.length}) *</label>
+              <button onClick={ajouterJour} className="px-3 py-1.5 rounded-full text-xs tracking-widest uppercase flex items-center gap-1" style={{ background: COLORS.primaryLight, color: COLORS.backgroundCream }}>
+                <Plus size={13} /> Ajouter un jour
+              </button>
             </div>
-            <div>
-              <label className="text-xs tracking-widest uppercase mb-1 block" style={{ color: COLORS.primary }}>Jours gratuits (démo)</label>
-              <input type="number" value={form.joursGratuits} onChange={(e) => setForm({ ...form, joursGratuits: e.target.value })} className="w-full px-4 py-2 rounded-xl" style={{ background: COLORS.backgroundWhite, border: '1px solid rgba(193,157,11,0.3)', color: COLORS.textDark, outline: 'none' }} />
+            <div className="space-y-2">
+              {form.jours.map((j, i) => (
+                <div key={i} className="flex items-center gap-2 p-3 rounded-xl flex-wrap" style={{ background: COLORS.backgroundWhite, border: '1px solid rgba(193,157,11,0.3)' }}>
+                  <span className="text-xs font-bold" style={{ color: COLORS.primary, minWidth: '50px' }}>Jour {i + 1}</span>
+                  <input
+                    value={j.titre}
+                    onChange={(e) => modifierJour(i, 'titre', e.target.value)}
+                    placeholder="Titre / thème du jour"
+                    className="flex-1 min-w-[160px] px-3 py-2 rounded-lg text-sm"
+                    style={{ background: 'white', border: '1px solid rgba(193,157,11,0.2)', color: COLORS.textDark, outline: 'none' }}
+                  />
+                  <input
+                    type="number"
+                    value={j.duree}
+                    onChange={(e) => modifierJour(i, 'duree', e.target.value)}
+                    placeholder="Min"
+                    className="w-20 px-3 py-2 rounded-lg text-sm"
+                    style={{ background: 'white', border: '1px solid rgba(193,157,11,0.2)', color: COLORS.textDark, outline: 'none' }}
+                  />
+                  <span className="text-xs" style={{ color: COLORS.textMedium }}>min</span>
+                  <label className="flex items-center gap-1 cursor-pointer text-xs" style={{ color: COLORS.primary }}>
+                    <input type="checkbox" checked={j.gratuit} onChange={(e) => modifierJour(i, 'gratuit', e.target.checked)} className="w-4 h-4" />
+                    Gratuit
+                  </label>
+                  {form.jours.length > 1 && (
+                    <button onClick={() => supprimerJour(i)} className="w-7 h-7 rounded-full flex items-center justify-center" style={{ background: 'rgba(160,82,45,0.12)', color: COLORS.textAccent }}>
+                      <Trash2 size={13} />
+                    </button>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
           <div className="flex gap-3">
+            {erreur && <p className="text-sm mb-3 w-full" style={{ color: COLORS.textAccent }}>{erreur}</p>}
             <button onClick={enregistrer} className="px-6 py-3 rounded-full text-sm tracking-widest uppercase" style={{ background: COLORS.secondary, color: COLORS.backgroundCream }}>Publier</button>
             <button onClick={annuler} className="px-6 py-3 rounded-full text-sm tracking-widest uppercase" style={{ background: 'rgba(255,255,255,0.6)', color: COLORS.textDark }}>Annuler</button>
           </div>
